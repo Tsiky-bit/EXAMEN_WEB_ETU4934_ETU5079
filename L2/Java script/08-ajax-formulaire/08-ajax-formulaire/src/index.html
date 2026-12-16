@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Formulaire</title>
+  <script type="text/javascript">
+    window.addEventListener("load", function () {
+      var form = document.getElementById("myForm");
+
+      function sendData() {
+        var xhr = new XMLHttpRequest();
+        var formData = new FormData(form);
+
+        xhr.addEventListener("load", function (event) {
+          var msg = (event.target.responseText !== "") ? event.target.responseText : "Envoyé !";
+          alert(msg);
+        });
+
+        xhr.addEventListener("error", function (event) {
+          alert("Oups ! Quelque chose s'est mal passé.");
+        });
+
+        xhr.open("POST", "formulaire.php");
+        xhr.send(formData);
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendData();
+      });
+    });
+  </script>
+</head>
+
+<body>
+  <form id="myForm">
+    <label for="myName">Entrer votre nom :</label>
+    <input id="myName" name="anarana" required>
+    <input type="submit" value="Envoyer">
+  </form>
+  <p><a href="session.php">Voir le nom</a></p>
+</body>
+
+</html>
