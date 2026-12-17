@@ -1,0 +1,111 @@
+/* public/assets/css/style.css
+   Hexashop – styles extraits du template version-A (TD E-commerce FlightPHP, partie 1) */
+
+:root {
+  --fond: #F5EFE6;
+  --texte: #1F1B16;
+  --accent: #B4472B;
+  --olive: #4F5B3A;
+  --texte-2: #4A433A;
+  --discret: #6B6358;
+  --titre: 'Fraunces', Georgia, serif;
+  --courant: 'DM Sans', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--courant);
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+h1, h2, h3 {
+  font-family: var(--titre);
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: 56px; }
+h2 { font-size: 44px; }
+h3 { font-size: 30px; }
+
+p {
+  margin: 0;
+  color: var(--texte-2);
+}
+
+.conteneur {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.bouton {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 16px 32px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+}
+
+.bouton-contour {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 16px 32px;
+  font-weight: 700;
+  border: 1.5px solid var(--texte);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.lien-actif {
+  font-weight: 700;
+  border-bottom: 2px solid var(--texte);
+  padding: 6px 0;
+}
+
+.carte-produit img {
+  width: 100%;
+  aspect-ratio: 370/390;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.vignette-categorie img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 999px 999px 0 0;
+}
+
+.bande-verte {
+  background: var(--olive);
+  color: var(--fond);
+  overflow: hidden;
+}
+
+.bande-verte .conteneur {
+  padding: 34px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 40px;
+  font-family: var(--titre);
+  font-style: italic;
+  font-size: 40px;
+}
