@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | ANDRIANARIMALALA Tsiky Fifaliana | ETU4934 | Tsiky-bit |
+| Étudiant B | ANDRIANAVALONA Lucas Tahiry Hajaina | ETU5079 | Lucas-tahiry |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/Tsiky-bit/cantine-s3-andrianarimalala-andrianavalona
 
 ---
 
@@ -80,7 +80,15 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-(Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
+Les règles sont réparties par thème dans `src/` : `Validation.php` (R1 et R2), `Disponibilite.php` (R3, R4 puis B1), `Prix.php` (R5, R6 et R7), `Annulation.php` (R8) et `Dates.php` (outils de dates AAAA-MM-JJ). `public/index.php` enchaîne les contrôles dans l'ordre R1 → R2 → R3 → R4 (puis B1) et s'arrête au premier refus, sans rien enregistrer.
+
+Les choix importants :
+
+- la date du jour vient toujours du champ `date_jour` du formulaire, jamais de l'horloge du serveur (`date()`, `time()`, `new DateTime()` sans argument sont absents) ;
+- les montants sont des entiers en Ariary : pourcentages et arrondi à la centaine supérieure avec `intdiv()`, sans flottants ni `round()` ;
+- toutes les requêtes SQL sont préparées (`prepare` + `execute`) ;
+- une annulation modifie `statut`, `date_annulation` et `remboursement` sans supprimer la ligne ; les réservations annulées sont exclues partout (`statut = 'confirmee'` dans R4 et B1) ;
+- les erreurs commencent par le numéro de la règle et la page est réaffichée avec `Flight::render('accueil', ...)`.
 
 ---
 
@@ -88,9 +96,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. **Pourquoi ne pas compter seulement sur les contrôles du navigateur ?** Les contrôles HTML/JavaScript s'exécutent côté client : n'importe qui peut modifier la page ou envoyer directement une requête HTTP (par exemple avec `curl`) en contournant le formulaire. Les champs du formulaire sont d'ailleurs en texte libre. Le serveur doit donc toujours revalider toutes les données avant de les enregistrer.
+2. **Où les réservations annulées sont-elles exclues pour R4 ? Que verrait Mme Hanta sinon ?** Dans `Disponibilite::verifierR4()`, la requête qui somme les couverts déjà réservés filtre `WHERE statut = 'confirmee'` (et `verifierB1()` fait de même). Si on l'oubliait, les places libérées par une annulation resteraient comptées : Mme Hanta refuserait à tort des demandes qui tiennent dans la capacité de 120 (par exemple N1-22 : la réservation n° 4 annulée de 50 couverts le 10 mars ne doit pas bloquer 80 + 40 = 120).
+3. **Pourquoi vérifier les règles dans un ordre fixe ?** Pour que le premier refus affiché soit toujours le même et pour ne pas évaluer une règle sur des données invalides. Exemple : un nom vide avec la date `2026-02-30` viole R1 et R2 à la fois ; comme R1 est contrôlée en premier, la page affiche « R1 : ... » et non R2.
 
 ### Niveau 2
 
