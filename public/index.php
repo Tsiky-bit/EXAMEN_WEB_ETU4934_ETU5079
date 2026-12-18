@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Annulation;
 use App\Database;
 use App\Dates;
 use App\Disponibilite;
@@ -103,6 +104,29 @@ Flight::route('POST /reserver', function () {
         'message' => $message,
         'type' => 'succes',
         'saisie' => $saisie,
+        'dateJour' => $dateJour,
+    ]);
+});
+
+// Annule une réservation existante (R8) et réaffiche la page.
+Flight::route('POST /annuler/@id', function (string $id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $lire = static fn (string $cle): string => isset($donnees[$cle]) && is_string($donnees[$cle]) ? $donnees[$cle] : '';
+
+    $dateJour = $lire('date_jour');
+    if ($dateJour === '') {
+        $dateJour = '2026-03-02';
+    }
+
+    $resultat = Annulation::annuler($pdo, $id, $dateJour);
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $resultat['message'],
+        'type' => $resultat['ok'] ? 'succes' : 'erreur',
+        'saisie' => [],
         'dateJour' => $dateJour,
     ]);
 });
