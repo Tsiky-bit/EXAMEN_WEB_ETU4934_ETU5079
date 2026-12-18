@@ -1,0 +1,10 @@
+{
+    "name": "cooperative/tracteurs",
+    "description": "Application web PHP Flight MVC - Coopérative de tracteurs (SQLite)",
+    "type": "project",
+    "require": {
+        "php": "^7.3",
+        "ext-sqlite3": "*",
+        "ext-pdo_sqlite": "*"
+    }
+}
