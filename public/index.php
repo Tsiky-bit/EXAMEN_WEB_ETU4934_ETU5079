@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Disponibilite;
 use App\Validation;
 use Flight;
 
@@ -40,10 +41,17 @@ Flight::route('POST /reserver', function () {
     ];
     $dateJour = $saisie['date_jour'] !== '' ? $saisie['date_jour'] : '2026-03-02';
 
-    // R1 puis R2 : le premier refus s'affiche seul et rien n'est enregistré.
+    // R1, R2, R3 puis R4 : le premier refus s'affiche seul et rien n'est enregistré.
+    $couverts = (int) trim($saisie['couverts']); // validé par R1
     $erreur = Validation::verifierR1($pdo, $saisie['client'], $saisie['couverts'], $saisie['menu']);
     if ($erreur === null) {
         $erreur = Validation::verifierR2($dateJour, $saisie['date_debut'], $saisie['date_fin']);
+    }
+    if ($erreur === null) {
+        $erreur = Disponibilite::verifierR3($dateJour, $saisie['date_debut']);
+    }
+    if ($erreur === null) {
+        $erreur = Disponibilite::verifierR4($pdo, $saisie['date_debut'], $saisie['date_fin'], $couverts);
     }
     if ($erreur !== null) {
         Flight::render('accueil', [
@@ -66,7 +74,7 @@ Flight::route('POST /reserver', function () {
     $stmt->execute([
         ':client' => trim($saisie['client']),
         ':menu' => $saisie['menu'],
-        ':couverts' => (int) $saisie['couverts'],
+        ':couverts' => $couverts,
         ':date_debut' => $saisie['date_debut'],
         ':date_fin' => $saisie['date_fin'],
         ':date_reservation' => $dateJour,
