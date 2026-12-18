@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use Flight;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -19,6 +20,47 @@ Flight::route('GET /', function () {
         'type' => 'succes',       // 'succes' ou 'erreur'
         'saisie' => [],           // valeurs à remettre dans le formulaire
         'dateJour' => '2026-03-02',
+    ]);
+});
+
+// T1 : enregistre une réservation (montant 0 pour l'instant) et réaffiche la page.
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $lire = static fn (string $cle): string => isset($donnees[$cle]) && is_string($donnees[$cle]) ? $donnees[$cle] : '';
+
+    $saisie = [
+        'client' => $lire('client'),
+        'menu' => $lire('menu'),
+        'couverts' => $lire('couverts'),
+        'date_debut' => $lire('date_debut'),
+        'date_fin' => $lire('date_fin'),
+        'date_jour' => $lire('date_jour'),
+    ];
+    $dateJour = $saisie['date_jour'] !== '' ? $saisie['date_jour'] : '2026-03-02';
+
+    $stmt = $pdo->prepare(
+        "INSERT INTO reservations
+            (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation, date_annulation, remboursement)
+         VALUES
+            (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation, NULL, 0)"
+    );
+    $stmt->execute([
+        ':client' => $saisie['client'],
+        ':menu' => $saisie['menu'],
+        ':couverts' => (int) $saisie['couverts'],
+        ':date_debut' => $saisie['date_debut'],
+        ':date_fin' => $saisie['date_fin'],
+        ':date_reservation' => $dateJour,
+    ]);
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => 'Réservation enregistrée. Montant : 0 Ar.',
+        'type' => 'succes',
+        'saisie' => $saisie,
+        'dateJour' => $dateJour,
     ]);
 });
 
