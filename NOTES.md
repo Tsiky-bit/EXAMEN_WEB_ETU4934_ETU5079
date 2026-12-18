@@ -102,6 +102,6 @@ Les choix importants :
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. **Pourquoi garder l'argent en entiers (Ariary) plutôt qu'en nombres à virgule ?** Parce que les flottants binaires ne représentent pas exactement les nombres décimaux : en PHP, `var_dump(0.1 + 0.2 == 0.3)` affiche `bool(false)`, car `0.1 + 0.2` vaut environ `0.30000000000000004`. Sur des montants, ces erreurs s'accumulent et faussent les arrondis. Avec des entiers en Ariary et `intdiv()`, tous les calculs (majoration, remise, remboursement, arrondi à la centaine) sont exacts.
+2. **Pourquoi marquer la réservation « annulée » plutôt que supprimer la ligne ?** Pour conserver l'historique et la traçabilité : on garde le montant d'origine, la date d'annulation, le remboursement et la date de réservation. Avec une suppression, on perdrait ces informations (par exemple le montant payé et la date d'annulation avec le remboursement), et rien ne prouverait que la réservation a existé puis a été annulée.
+3. **Pourquoi passer la date du jour en paramètre plutôt que lire l'horloge du serveur ?** Pour que les tests soient reproductibles n'importe quel jour : la date de référence des jeux d'essai est `2026-03-02`, et N2-14 utilise `2026-03-06`. Cela permet aussi de simuler plusieurs scénarios (délai, annulation) sans attendre et sans dépendre du fuseau horaire ou de l'horloge de la machine.

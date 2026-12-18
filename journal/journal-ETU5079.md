@@ -12,7 +12,9 @@
 |---|---|---|---|---|
 | 2026-12-18 14:05 | Clonage du dépôt, `composer install` et `php bin/init-db.php` | ed91675 | Page d'accueil affichée, 10 réservations | Tsiky a vérifié que le dépôt public se clone sans `vendor/` ni base |
 | 2026-12-18 14:07 | T3 : délai R3 et disponibilité R4 dans `Disponibilite.php` | 1584954 | N1-15 à N1-24 (10/10) | Relu par Tsiky : N1-19 (121 refusé), N1-22 (annulée non comptée), N1-23 (période sur plusieurs réservations) |
-| 2026-12-18 14:08 | T4 : jeux d'essai du niveau 1 sur le code de Tsiky (R1 et R2) et réponses aux questions | (commit T4) | N1-01 à N1-14 (14/14) ; total niveau 1 : 24/24 | Relu par Tsiky : N1-11 (`2026-02-30`), N1-12 (format) et N1-13 (6 jours) refusés avec R2 |
+| 2026-12-18 14:08 | T4 : jeux d'essai du niveau 1 sur le code de Tsiky (R1 et R2) et réponses aux questions | f5656c2 | N1-01 à N1-14 (14/14) ; total niveau 1 : 24/24 | Relu par Tsiky : N1-11 (`2026-02-30`), N1-12 (format) et N1-13 (6 jours) refusés avec R2 |
+| 2026-12-18 14:10 | T5 : calcul du montant R5, R6 et R7 dans `Prix.php` | 8d95287 | N2-01 à N2-09 (9/9) | Relu par Tsiky : ordre base → majoration → remise → arrondi, N2-05 et N2-08 vérifiés |
+| 2026-12-18 14:12 | T7 : jeux d'essai du niveau 2 sur le code de Tsiky (R8) et réponses aux questions | 5372b88 (T6) | N2-10 à N2-19 (10/10) ; total niveau 2 : 19/19 | Relu par Tsiky : N2-12 (6 jours → 50 %), N2-18 (déjà annulée refusée) |
 
 ## Difficultés rencontrées
 
