@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Validation;
 use Flight;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
@@ -23,7 +24,7 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// T1 : enregistre une réservation (montant 0 pour l'instant) et réaffiche la page.
+// Enregistre une réservation (montant 0 pour l'instant) et réaffiche la page.
 Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
     $donnees = Flight::request()->data->getData();
@@ -39,6 +40,23 @@ Flight::route('POST /reserver', function () {
     ];
     $dateJour = $saisie['date_jour'] !== '' ? $saisie['date_jour'] : '2026-03-02';
 
+    // R1 puis R2 : le premier refus s'affiche seul et rien n'est enregistré.
+    $erreur = Validation::verifierR1($pdo, $saisie['client'], $saisie['couverts'], $saisie['menu']);
+    if ($erreur === null) {
+        $erreur = Validation::verifierR2($dateJour, $saisie['date_debut'], $saisie['date_fin']);
+    }
+    if ($erreur !== null) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $erreur,
+            'type' => 'erreur',
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+        return;
+    }
+
     $stmt = $pdo->prepare(
         "INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation, date_annulation, remboursement)
@@ -46,7 +64,7 @@ Flight::route('POST /reserver', function () {
             (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation, NULL, 0)"
     );
     $stmt->execute([
-        ':client' => $saisie['client'],
+        ':client' => trim($saisie['client']),
         ':menu' => $saisie['menu'],
         ':couverts' => (int) $saisie['couverts'],
         ':date_debut' => $saisie['date_debut'],
