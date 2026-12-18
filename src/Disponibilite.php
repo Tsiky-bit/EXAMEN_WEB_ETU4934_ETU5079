@@ -58,4 +58,33 @@ final class Disponibilite
 
         return null;
     }
+
+    /**
+     * B1 : un même client ne doit pas avoir deux réservations confirmées qui se chevauchent.
+     * Le nom est comparé sans tenir compte des majuscules/minuscules ni des espaces autour.
+     * Contrôle effectué après R4 ; les réservations annulées ne bloquent pas.
+     */
+    public static function verifierB1(PDO $pdo, string $client, string $dateDebut, string $dateFin): ?string
+    {
+        $requete = $pdo->prepare(
+            "SELECT client
+             FROM reservations
+             WHERE statut = 'confirmee'
+               AND date_debut <= :date_fin
+               AND date_fin >= :date_debut"
+        );
+        $requete->execute([
+            ':date_fin' => $dateFin,
+            ':date_debut' => $dateDebut,
+        ]);
+
+        $nom = mb_strtolower(trim($client), 'UTF-8');
+        foreach ($requete->fetchAll(PDO::FETCH_COLUMN) as $clientExistant) {
+            if (mb_strtolower(trim((string) $clientExistant), 'UTF-8') === $nom) {
+                return 'B1 : ce client a déjà une réservation confirmée qui chevauche cette période.';
+            }
+        }
+
+        return null;
+    }
 }

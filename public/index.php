@@ -10,7 +10,6 @@ use App\Dates;
 use App\Disponibilite;
 use App\Prix;
 use App\Validation;
-use Flight;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -44,7 +43,7 @@ Flight::route('POST /reserver', function () {
     ];
     $dateJour = $saisie['date_jour'] !== '' ? $saisie['date_jour'] : '2026-03-02';
 
-    // R1, R2, R3 puis R4 : le premier refus s'affiche seul et rien n'est enregistré.
+    // R1, R2, R3, R4 puis B1 : le premier refus s'affiche seul et rien n'est enregistré.
     $couverts = (int) trim($saisie['couverts']); // validé par R1
     $erreur = Validation::verifierR1($pdo, $saisie['client'], $saisie['couverts'], $saisie['menu']);
     if ($erreur === null) {
@@ -55,6 +54,9 @@ Flight::route('POST /reserver', function () {
     }
     if ($erreur === null) {
         $erreur = Disponibilite::verifierR4($pdo, $saisie['date_debut'], $saisie['date_fin'], $couverts);
+    }
+    if ($erreur === null) {
+        $erreur = Disponibilite::verifierB1($pdo, $saisie['client'], $saisie['date_debut'], $saisie['date_fin']);
     }
     if ($erreur !== null) {
         Flight::render('accueil', [
